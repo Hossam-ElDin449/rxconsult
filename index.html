@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="RxConsult"/>
+  <meta name="theme-color" content="#1D9E75"/>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="apple-touch-icon" href="icon-192.png"/>
+  <title>RxConsult</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+    :root{
+      --teal:#1D9E75;--teal-dark:#0F6E56;--teal-bg:#E1F5EE;
+      --bg:#ffffff;--bg2:#f5f5f4;--bg3:#eeede9;
+      --text:#1a1a1a;--text2:#6b6b6b;--text3:#a0a0a0;
+      --border:rgba(0,0,0,0.1);--border2:rgba(0,0,0,0.18);
+      --warn-bg:#FAECE7;--warn-text:#3C1A0C;--warn-label:#993C1D;
+      --radius:12px;--radius-sm:8px;
+    }
+    @media(prefers-color-scheme:dark){
+      :root{
+        --bg:#1a1a1a;--bg2:#242424;--bg3:#2e2e2e;
+        --text:#f0f0f0;--text2:#a0a0a0;--text3:#666;
+        --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.18);
+        --warn-bg:#3a1a10;--warn-text:#f5c4b3;--warn-label:#F0997B;
+      }
+    }
+    html,body{height:100%;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--text);}
+    #app{display:flex;flex-direction:column;height:100%;height:100dvh;max-width:480px;margin:0 auto;background:var(--bg);}
+
+    /* Header */
+    #hdr{padding:max(env(safe-area-inset-top),14px) 18px 12px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0;background:var(--bg);}
+    .logo{width:36px;height:36px;border-radius:10px;background:var(--teal);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .logo svg{display:block;}
+    .hdr-title{font-size:16px;font-weight:600;color:var(--text);line-height:1.2;}
+    .hdr-sub{font-size:11px;color:var(--teal);}
+    .online{margin-left:auto;display:flex;align-items:center;gap:5px;}
+    .online-dot{width:7px;height:7px;border-radius:50%;background:var(--teal);}
+    .online-txt{font-size:11px;color:var(--teal);}
+
+    /* Messages */
+    #msgs{flex:1;overflow-y:auto;padding:14px 14px 8px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;}
+
+    /* Chips */
+    #chips{padding:8px 14px;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;flex-shrink:0;}
+    #chips::-webkit-scrollbar{display:none;}
+    .chip{white-space:nowrap;padding:6px 13px;border:0.5px solid var(--border2);border-radius:20px;font-size:12px;cursor:pointer;background:var(--bg2);color:var(--text2);flex-shrink:0;}
+    .chip:active{background:var(--bg3);}
+
+    /* User bubble */
+    .umsg{align-self:flex-end;background:var(--teal-dark);color:#E1F5EE;padding:10px 14px;border-radius:16px 16px 3px 16px;font-size:14px;max-width:80%;line-height:1.55;word-break:break-word;}
+
+    /* AI card */
+    .acard{align-self:flex-start;width:100%;background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+    .acard-hd{padding:11px 14px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:8px;}
+    .acard-title{font-size:14px;font-weight:600;color:var(--text);}
+    .acard-sum{font-size:13px;color:var(--text2);line-height:1.55;padding:9px 14px;border-bottom:0.5px solid var(--border);}
+    .asec{padding:9px 14px;border-bottom:0.5px solid var(--border);}
+    .asec:last-child{border-bottom:none;}
+    .slabel{font-size:10px;font-weight:600;letter-spacing:0.07em;color:var(--teal);margin-bottom:4px;text-transform:uppercase;}
+    .scontent{font-size:13px;color:var(--text);line-height:1.6;}
+    .caut{padding:9px 14px;background:var(--warn-bg);}
+    .caut-l{font-size:10px;font-weight:600;letter-spacing:0.07em;color:var(--warn-label);margin-bottom:3px;text-transform:uppercase;}
+    .caut-c{font-size:12.5px;color:var(--warn-text);line-height:1.5;}
+
+    /* Loading dots */
+    .dots{display:flex;gap:5px;padding:12px 14px;align-self:flex-start;}
+    .dot{width:7px;height:7px;border-radius:50%;background:var(--teal);animation:bop 1.2s infinite;}
+    .dot:nth-child(2){animation-delay:.2s;}.dot:nth-child(3){animation-delay:.4s;}
+    @keyframes bop{0%,60%,100%{transform:translateY(0);opacity:.3;}30%{transform:translateY(-5px);opacity:1;}}
+
+    /* Input area */
+    #inp-wrap{padding:10px 14px calc(env(safe-area-inset-bottom) + 10px);border-top:0.5px solid var(--border);display:flex;gap:9px;align-items:flex-end;flex-shrink:0;background:var(--bg);}
+    #inp{flex:1;padding:10px 14px;font-size:14px;border:0.5px solid var(--border2);border-radius:20px;background:var(--bg2);color:var(--text);resize:none;min-height:40px;max-height:100px;font-family:inherit;outline:none;line-height:1.5;}
+    #inp:focus{border-color:var(--teal);}
+    #send-btn{width:40px;height:40px;border-radius:50%;background:var(--teal);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    #send-btn:active{background:var(--teal-dark);}
+    #send-btn:disabled{background:var(--bg3);cursor:default;}
+    .disc{font-size:10px;color:var(--text3);text-align:center;padding:4px 14px calc(env(safe-area-inset-bottom) + 6px);flex-shrink:0;background:var(--bg);}
+  </style>
+</head>
+<body>
+<div id="app">
+  <div id="hdr">
+    <div class="logo">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <path d="M10 3C10 3 7 6 7 9.5C7 11.5 8 13.2 9.2 14V17.5H10.8V14C12 13.2 13 11.5 13 9.5C13 6 10 3 10 3Z" fill="white"/>
+        <circle cx="10" cy="9.5" r="2.2" fill="#1D9E75"/>
+        <path d="M5.5 10H4.5M15.5 10H14.5M10 4.5V3" stroke="white" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div>
+      <div class="hdr-title">RxConsult</div>
+      <div class="hdr-sub">Senior Clinical Pharmacist AI</div>
+    </div>
+    <div class="online">
+      <div class="online-dot"></div>
+      <span class="online-txt">Online</span>
+    </div>
+  </div>
+
+  <div id="msgs">
+    <div class="acard">
+      <div class="acard-hd">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="7.5" r="6.5" stroke="#1D9E75" stroke-width="1.2"/><path d="M7.5 5V8M7.5 9.5V10" stroke="#1D9E75" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <div class="acard-title">Welcome to RxConsult</div>
+      </div>
+      <div class="acard-sum">Your senior clinical pharmacist consultant. Ask about dosing, interactions, guidelines, pharmacokinetics, or any clinical scenario.</div>
+      <div class="asec">
+        <div class="slabel">Try asking</div>
+        <div class="scontent">— Vancomycin dosing in CrCl 25 mL/min<br>— Warfarin + fluconazole interaction<br>— ACC/AHA statin guidelines post-MI<br>— Metformin safety in eGFR 40</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="chips">
+    <div class="chip" onclick="quickAsk('What are the main drug interactions of warfarin?')">Warfarin interactions</div>
+    <div class="chip" onclick="quickAsk('How do you dose vancomycin in renal impairment?')">Vancomycin dosing</div>
+    <div class="chip" onclick="quickAsk('Explain the pharmacokinetics of aminoglycosides')">Aminoglycosides PK</div>
+    <div class="chip" onclick="quickAsk('ACC/AHA guidelines for statin therapy after MI')">Statin guidelines</div>
+    <div class="chip" onclick="quickAsk('Is metformin safe in CKD with eGFR 40?')">Metformin in CKD</div>
+    <div class="chip" onclick="quickAsk('How do I counsel a patient starting warfarin?')">Warfarin counseling</div>
+    <div class="chip" onclick="quickAsk('Hepatic dosing adjustments for common antibiotics')">Hepatic dosing</div>
+  </div>
+
+  <div id="inp-wrap">
+    <textarea id="inp" placeholder="Ask a clinical question..." rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+    <button id="send-btn" onclick="sendMsg()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M13.5 8L2 1.5L5 8L2 14.5L13.5 8Z" fill="white"/></svg>
+    </button>
+  </div>
+  <div class="disc">For educational use only — not a substitute for clinical judgment</div>
+</div>
+
+<script>
+const SYS = `You are a senior clinical pharmacist and evidence-based medicine consultant. Your audience is medical and pharmacy students.
+
+Respond ONLY with valid JSON, no other text, no markdown fences:
+{
+  "drug_name": "drug or topic name",
+  "summary": "1–2 sentence clinical overview",
+  "sections": [
+    {"label": "Indication", "content": "..."},
+    {"label": "Dose", "content": "..."},
+    {"label": "Mechanism", "content": "..."},
+    {"label": "Interactions & Contraindications", "content": "..."},
+    {"label": "Evidence", "content": "..."},
+    {"label": "Monitoring", "content": "..."},
+    {"label": "Clinical Pearls", "content": "..."}
+  ],
+  "caution": "brief safety warning string or null"
+}
+
+Omit inapplicable sections. Be concise but clinically precise. Cite guidelines (ACC/AHA, NICE, WHO, BNF) and landmark trials where relevant.`;
+
+let hist = [], busy = false;
+
+function autoResize(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 100) + 'px'; }
+function handleKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); } }
+function quickAsk(t) { document.getElementById('inp').value = t; sendMsg(); }
+function scrollBot() { const m = document.getElementById('msgs'); m.scrollTop = m.scrollHeight; }
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+function addUser(t) {
+  const d = document.createElement('div');
+  d.className = 'umsg'; d.textContent = t;
+  document.getElementById('msgs').appendChild(d);
+  scrollBot();
+}
+
+function showDots() {
+  const d = document.createElement('div');
+  d.className = 'dots'; d.id = 'dots';
+  d.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+  document.getElementById('msgs').appendChild(d);
+  scrollBot();
+}
+
+function hideDots() { const d = document.getElementById('dots'); if (d) d.remove(); }
+
+function renderResp(data) {
+  const card = document.createElement('div');
+  card.className = 'acard';
+  let h = `<div class="acard-hd">
+    <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M2 13L5.5 9.5M9.5 5.5L13 2M5.5 9.5L9.5 5.5" stroke="#1D9E75" stroke-width="1.4" stroke-linecap="round"/><circle cx="3.5" cy="11.5" r="1.8" fill="#1D9E75"/><circle cx="11.5" cy="3.5" r="1.8" fill="#1D9E75"/></svg>
+    <div class="acard-title">${esc(data.drug_name || 'Response')}</div></div>`;
+  if (data.summary) h += `<div class="acard-sum">${esc(data.summary)}</div>`;
+  (data.sections || []).forEach(s => {
+    h += `<div class="asec"><div class="slabel">${esc(s.label)}</div><div class="scontent">${esc(s.content)}</div></div>`;
+  });
+  if (data.caution) h += `<div class="caut"><div class="caut-l">⚠ Caution</div><div class="caut-c">${esc(data.caution)}</div></div>`;
+  card.innerHTML = h;
+  document.getElementById('msgs').appendChild(card);
+  scrollBot();
+}
+
+function renderErr(msg) {
+  const card = document.createElement('div');
+  card.className = 'acard';
+  card.innerHTML = `<div class="acard-hd"><div class="acard-title">Error</div></div><div class="acard-sum" style="color:var(--warn-label)">${esc(msg)}</div>`;
+  document.getElementById('msgs').appendChild(card);
+  scrollBot();
+}
+
+async function sendMsg() {
+  if (busy) return;
+  const inp = document.getElementById('inp');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  inp.value = ''; autoResize(inp);
+  busy = true;
+  document.getElementById('send-btn').disabled = true;
+  addUser(txt);
+  hist.push({ role: 'user', content: txt });
+  showDots();
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, system: SYS, messages: hist })
+    });
+    const d = await res.json();
+    hideDots();
+    const raw = (d.content || []).find(b => b.type === 'text')?.text || '';
+    hist.push({ role: 'assistant', content: raw });
+    const clean = raw.replace(/```json|```/g, '').trim();
+    let parsed;
+    try { parsed = JSON.parse(clean); }
+    catch { parsed = { drug_name: 'Response', summary: '', sections: [{ label: 'Answer', content: clean }], caution: null }; }
+    renderResp(parsed);
+  } catch (e) {
+    hideDots();
+    renderErr('Network error. Please check your connection and retry.');
+  }
+  busy = false;
+  document.getElementById('send-btn').disabled = false;
+}
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
